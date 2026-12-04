@@ -31,13 +31,8 @@ class TestAutomatonTest {
             "F, E, F",
             "F, X, F"
     })
-    void testTransitions(
-            State current,
-            char symbol,
-            State expected) {
-
-        assertEquals(expected,
-                automaton.transition(current, symbol));
+    void testTransitions(State current, char symbol, State expected) {
+        assertEquals(expected, automaton.transition(current, symbol));
     }
 
     @ParameterizedTest
@@ -58,10 +53,7 @@ class TestAutomatonTest {
             "'test', S",
             "'TEX', S"
     })
-    void testProcess(
-            String input,
-            State expected) {
-
+    void testProcess(String input, State expected) {
         assertEquals(expected, automaton.process(input));
     }
 

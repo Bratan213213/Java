@@ -4,60 +4,40 @@ import java.util.Objects;
 
 public class TestAutomaton {
 
-    private static final String WORD = "TEST";
-
-    private static final int[] PREFIX = buildPrefix();
-
     public State transition(State currentState, char symbol) {
+        Objects.requireNonNull(currentState, "Стан не може бути null");
 
-        Objects.requireNonNull(currentState);
+        return switch (currentState) {
+            case S -> (symbol == 'T') ? State.ONE : State.S;
 
-        if (currentState == State.F) {
-            return State.F;
-        }
+            case ONE -> switch (symbol) {
+                case 'E' -> State.TWO;
+                case 'T' -> State.ONE;
+                default -> State.S;
+            };
 
-        int matched = currentState.getMatchedLength();
+            case TWO -> switch (symbol) {
+                case 'S' -> State.THREE;
+                case 'T' -> State.ONE;
+                default -> State.S;
+            };
 
+            case THREE -> switch (symbol) {
+                case 'T' -> State.F;
+                default -> State.S;
+            };
 
-        while (matched > 0 && WORD.charAt(matched) != symbol) {
-            matched = PREFIX[matched - 1];
-        }
-
-        if (WORD.charAt(matched) == symbol) {
-            matched++;
-        }
-
-        if (matched == WORD.length()) {
-            return State.F;
-        }
-
-        return State.fromMatchedLength(matched);
+            case F -> State.F;
+        };
     }
 
     public State process(String input) {
-
-        Objects.requireNonNull(input, "Не можна передавати порожнє значення");
+        Objects.requireNonNull(input, "Вхідний рядок не може бути null");
 
         State currentState = State.S;
         for (char symbol : input.toCharArray()) {
             currentState = transition(currentState, symbol);
         }
         return currentState;
-    }
-
-    private static int[] buildPrefix() {
-
-        int[] prefix = new int[WORD.length()];
-        int j = 0;
-        for (int i = 1; i < WORD.length(); i++) {
-            while (j > 0 && WORD.charAt(i) != WORD.charAt(j)) {
-                j = prefix[j - 1];
-            }
-            if (WORD.charAt(i) == WORD.charAt(j)) {
-                j++;
-            }
-            prefix[i] = j;
-        }
-        return prefix;
     }
 }
